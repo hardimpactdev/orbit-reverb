@@ -1,0 +1,9 @@
+*
+!app/
+!artisan
+!bootstrap/
+!composer.json
+!composer.lock
+!config/
+!routes/
+!storage/

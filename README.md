@@ -4,6 +4,17 @@ A Laravel [Reverb](https://reverb.laravel.com) server that accepts WebSocket
 connections over the Pusher protocol for several apps. Orbit-specific
 application code loads app changes from the Gateway without restarting Reverb.
 
+## Docker
+
+Build the image with `docker build -t orbit-reverb .`. The image runs upstream Reverb on port 8080. Bind the directory that holds `apps.json` to `/etc/orbit-reverb` read-only. Replace the file with a rename inside that directory so the running server can see the new inode.
+
+```sh
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -v "$PWD/registry:/etc/orbit-reverb:ro" orbit-reverb
+```
+
+With `REVERB_APPS_FILE` set, Reverb loads the registry at startup and checks for file changes on its event loop. It keeps serving the last valid snapshot if a replacement is invalid. The listener serves plain HTTP and WebSocket traffic. Terminate TLS at the reverse proxy.
+
 ## Configuration
 
 The Gateway registry supplies apps and secrets at runtime. The environment
