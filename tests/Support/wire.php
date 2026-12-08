@@ -33,8 +33,9 @@ function rollingHttp(int $port, string $path, string $method = 'GET', ?array $bo
         'header' => "Authorization: Bearer {$token}\r\nContent-Type: application/json\r\n",
         'content' => $body === null ? '' : json_encode($body, JSON_THROW_ON_ERROR),
     ]]);
-    file_get_contents('http://127.0.0.1:'.$port.$path, context: $context);
-    $headers = function_exists('http_get_last_response_headers') ? http_get_last_response_headers() : $http_response_header;
+    $stream = fopen('http://127.0.0.1:'.$port.$path, 'r', context: $context);
+    $headers = stream_get_meta_data($stream)['wrapper_data'];
+    fclose($stream);
 
     return (int) explode(' ', $headers[0])[1];
 }

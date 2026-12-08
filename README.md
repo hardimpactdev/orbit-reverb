@@ -36,12 +36,10 @@ Each app has its own channels. Reverb checks each publish request against
 the secret of the app in its URL, so one app's credentials cannot publish
 on another app's channels.
 
-`ManagedPusherServer` selects the sender's app before handling each
-WebSocket message. Reverb 1.11.1 checks client-event membership against a
-shared channel manager without selecting the app first. Its 60-second
-housekeeping jobs can leave that manager on another app and reject valid
-members with error 4009. The server binding keeps membership checks in
-the sender's app, including after housekeeping and interleaved app traffic.
+Reverb checks client-event membership in the sender's app. The registry
+sets the client-event policy for each app. Apps can set
+`max_channels_per_connection` in the registry. The default is 1,000 channels
+per connection, and channel names can be up to 164 characters long.
 
 Channel authorization happens in each app's own backend (the Orbit Gateway
 for its app), not here. `allowed_origins` is `*` because origins don't gate

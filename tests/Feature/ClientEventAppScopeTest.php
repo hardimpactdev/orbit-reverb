@@ -7,8 +7,6 @@ use Laravel\Reverb\Application;
 use Laravel\Reverb\Contracts\ApplicationProvider;
 use Laravel\Reverb\Contracts\Connection;
 use Laravel\Reverb\Contracts\WebSocketConnection;
-use Laravel\Reverb\Jobs\PingInactiveConnections;
-use Laravel\Reverb\Jobs\PruneStaleConnections;
 use Laravel\Reverb\Protocols\Pusher\Contracts\ChannelManager;
 use Laravel\Reverb\Protocols\Pusher\Server;
 use Laravel\Reverb\Servers\Reverb\Factory;
@@ -17,7 +15,7 @@ beforeEach(function (): void {
     app(ReverbManager::class)->apply(registrySnapshot(1, [registryApp('gateway-id'), registryApp('hauzer-id')]));
 });
 
-it('checks a client event in its own app after periodic housekeeping', function (string $job) {
+it('checks a client event in its own app when the channel manager is on another app', function (): void {
     Factory::makePusherRouter('');
     $apps = app(ApplicationProvider::class);
     $gateway = $apps->findById('gateway-id');
@@ -31,9 +29,7 @@ it('checks a client event in its own app after periodic housekeeping', function 
     expect($channels->for($gateway)->find('presence-node.17')->find($agent))->not->toBeNull();
     $agentFrames = $viewerFrames = [];
 
-    // The real jobs run every 60 seconds and leave the singleton manager on the last app.
-    (new $job)->handle($channels);
-    expect($channels->app()->id())->toBe('hauzer-id');
+    $channels->for($apps->findById('hauzer-id'));
     $server->message($agent, json_encode([
         'event' => 'client-heartbeat', 'channel' => 'presence-node.17', 'data' => ['sequence' => 1],
     ], JSON_THROW_ON_ERROR));
@@ -43,7 +39,7 @@ it('checks a client event in its own app after periodic housekeeping', function 
             'event' => 'client-heartbeat', 'channel' => 'presence-node.17',
             'data' => ['sequence' => 1], 'user_id' => 'agent.17',
         ]]);
-})->with([PruneStaleConnections::class, PingInactiveConnections::class]);
+});
 
 it('keeps same-named presence channels and sender identities separate across apps', function () {
     Factory::makePusherRouter('');

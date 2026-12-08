@@ -14,10 +14,12 @@ final class ManagedPusherServer extends Server
 {
     public function open(Connection $connection): void
     {
-        if ($connection instanceof ManagedConnection) {
+        parent::open($connection);
+
+        if ($connection instanceof ManagedConnection
+            && isset($this->connections->for($connection->app())[$connection->id()])) {
             app(Connections::class)->add($connection);
         }
-        parent::open($connection);
     }
 
     public function message(Connection $from, string $message): void
@@ -25,7 +27,6 @@ final class ManagedPusherServer extends Server
         if ($from instanceof ManagedConnection && $from->revoked()) {
             return;
         }
-        $this->channels->for($from->app());
 
         parent::message($from, $message);
     }

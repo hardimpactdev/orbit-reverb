@@ -234,7 +234,7 @@ it('adds removes and rotates across two real processes without reconnecting the 
                 $client->close();
             }
         }
-        foreach ($pids as $pid) {
+        foreach (array_reverse($pids) as $pid) {
             posix_kill($pid, SIGKILL);
             pcntl_waitpid($pid, $status);
         }

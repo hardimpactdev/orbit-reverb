@@ -47,7 +47,8 @@ final readonly class Snapshot
                 || ! in_array($app['accept_client_events_from'] ?? null, ['all', 'members', 'none'], true)
                 || ! is_array($app['options'] ?? null)
                 || ! array_key_exists('max_connections', $app)
-                || ($app['max_connections'] !== null && (! is_int($app['max_connections']) || $app['max_connections'] < 1))) {
+                || ($app['max_connections'] !== null && (! is_int($app['max_connections']) || $app['max_connections'] < 1))
+                || (isset($app['max_channels_per_connection']) && (! is_int($app['max_channels_per_connection']) || $app['max_channels_per_connection'] < 1))) {
                 throw new InvalidSnapshot;
             }
             foreach ($app['allowed_origins'] as $origin) {
